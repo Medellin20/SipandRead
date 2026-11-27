@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 const tokenLifetimeSeconds = 60 * 60 * 24 * 30;
 
@@ -16,7 +16,7 @@ function sign(value: string): string {
 
 export function createAccessToken(): string {
   const expiresAt = Math.floor(Date.now() / 1000) + tokenLifetimeSeconds;
-  const payload = `${expiresAt}.${crypto.randomUUID()}`;
+  const payload = `${expiresAt}.${randomUUID()}`;
   return `${payload}.${sign(payload)}`;
 }
 

@@ -4,6 +4,7 @@ import { privateBookBucket, privateBookPrefix } from '@/lib/private-book';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 const headers = { 'Cache-Control': 'private, no-store' };
 const bookIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;

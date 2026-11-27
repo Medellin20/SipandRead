@@ -11,23 +11,21 @@ function matchesAccessCode(value: string, configuredCode: string): boolean {
 }
 
 export async function POST(request: Request) {
-  const configuredCode = process.env.ADMIN_PASSWORD;
+  const configuredCode = process.env.ADMIN_PASSWORD?.trim();
 
-  if (!configuredCode) {
+  if (!configuredCode || !process.env.AUTH_SECRET) {
     return NextResponse.json(
       { error: 'Le code d’accès n’est pas encore configuré.' },
       { status: 503 },
     );
   }
 
-  let body: { code?: unknown };
-  try {
-    body = await request.json();
-  } catch {
+  const body = await request.json().catch(() => null);
+  if (typeof body?.code !== 'string' || !body.code.trim()) {
     return NextResponse.json({ error: 'Code invalide.' }, { status: 400 });
   }
 
-  if (typeof body.code !== 'string' || !matchesAccessCode(body.code, configuredCode)) {
+  if (!matchesAccessCode(body.code, configuredCode)) {
     return NextResponse.json(
       { error: 'Ce code ne correspond pas à votre invitation.' },
       { status: 401 },

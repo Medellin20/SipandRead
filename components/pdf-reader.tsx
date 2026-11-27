@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import type { PDFDocumentLoadingTask, PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 
 export function PdfReader({ url }: { url: string }) {
@@ -104,22 +105,30 @@ export function PdfReader({ url }: { url: string }) {
 
   return (
     <>
+      <div className="flex shrink-0 justify-end border-b border-ivory/15 bg-night-soft px-3 py-3 sm:px-7">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="royal-button inline-flex min-h-12 w-full items-center justify-center gap-3 px-6 py-2 text-base font-bold text-white sm:w-auto"
+        >
+          Ouvrir le PDF
+          <ExternalLink aria-hidden="true" className="h-5 w-5 shrink-0" />
+        </a>
+      </div>
       <div ref={viewport} className="min-h-0 flex-1 overflow-auto overscroll-contain bg-night p-2 sm:p-4">
         {error ? <p role="alert" className="p-3 text-creativity">{error}</p> : shownPage !== page && (
           <p role="status" className="p-3 text-soft-text">{pdf ? `Chargement de la page ${page}…` : 'Chargement du PDF…'}</p>
         )}
         <div ref={sheet} />
       </div>
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t border-ivory/15 bg-night-soft px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
-        {pdf && (
-          <nav aria-label="Pages du PDF" className="flex items-center gap-2">
-            <button type="button" className={controls} disabled={page <= 1} aria-label="Page précédente" onClick={() => turnPage(page - 1)}>‹</button>
-            <span aria-live="polite" className="text-sm tabular-nums text-ivory">{page} / {pdf.numPages}</span>
-            <button type="button" className={controls} disabled={page >= pdf.numPages} aria-label="Page suivante" onClick={() => turnPage(page + 1)}>›</button>
-          </nav>
-        )}
-        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm text-energy-light underline underline-offset-4">Ouvrir le PDF</a>
-      </div>
+      {pdf && (
+        <nav aria-label="Pages du PDF" className="flex shrink-0 items-center gap-2 border-t border-ivory/15 bg-night-soft px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+          <button type="button" className={controls} disabled={page <= 1} aria-label="Page précédente" onClick={() => turnPage(page - 1)}>‹</button>
+          <span aria-live="polite" className="text-sm tabular-nums text-ivory">{page} / {pdf.numPages}</span>
+          <button type="button" className={controls} disabled={page >= pdf.numPages} aria-label="Page suivante" onClick={() => turnPage(page + 1)}>›</button>
+        </nav>
+      )}
     </>
   );
 }

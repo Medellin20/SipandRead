@@ -174,13 +174,6 @@ export function InvitationPage() {
         return;
       }
 
-      const contentResponse = await fetch('/api/content');
-      const contentBody = await contentResponse.json();
-      if (!contentResponse.ok || !Array.isArray(contentBody.books)) {
-        setError(contentBody.error ?? 'La bibliothèque est momentanément indisponible.');
-        return;
-      }
-
       router.replace('/accueil');
     } catch {
       setError('La connexion a été interrompue. Réessayez dans un instant.');
@@ -416,6 +409,9 @@ export function LibraryPage() {
                   <p role={error ? 'alert' : 'status'} className="text-sm text-soft-text">
                     {error ? 'La bibliothèque est momentanément indisponible.' : 'Chargement des livres…'}
                   </p>
+                )}
+                {books?.length === 0 && (
+                  <p role="status" className="text-sm text-soft-text">Aucun livre n’est encore disponible.</p>
                 )}
                 {books?.map((book, index) => (
                   <article key={book.id} className="royal-panel royal-book group p-4 transition hover:-translate-y-1 hover:border-creativity/50 hover:bg-ivory/[0.055] sm:p-5">

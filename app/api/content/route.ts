@@ -1,21 +1,17 @@
 import { NextResponse } from 'next/server';
-import { verifyAccessToken } from '@/lib/access-token';
+import { hasInvitationSession } from '@/lib/invitation-session';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 import { privateBookPrefix } from '@/lib/private-book';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
-export async function GET(request: Request) {
-  const cookieHeader = request.headers.get('cookie') ?? '';
-  const accessCookie = cookieHeader
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith('sip_read_access='));
-  const token = accessCookie?.split('=').slice(1).join('=');
+const headers = { 'Cache-Control': 'private, no-store' };
 
+export async function GET() {
   try {
-    if (!verifyAccessToken(token)) {
-      return NextResponse.json({ error: 'Accès requis.' }, { status: 401 });
+    if (!hasInvitationSession()) {
+      return NextResponse.json({ error: 'Accès requis.' }, { status: 401, headers });
     }
 
     const supabase = getSupabaseServerClient();
@@ -28,7 +24,7 @@ export async function GET(request: Request) {
     if (error) {
       return NextResponse.json(
         { error: 'La bibliothèque est momentanément indisponible.' },
-        { status: 503 },
+        { status: 503, headers },
       );
     }
 
@@ -39,11 +35,11 @@ export async function GET(request: Request) {
         : book.reader_url,
     }));
 
-    return NextResponse.json({ books }, { headers: { 'Cache-Control': 'private, no-store' } });
+    return NextResponse.json({ books }, { headers });
   } catch {
     return NextResponse.json(
       { error: 'La bibliothèque est momentanément indisponible.' },
-      { status: 503 },
+      { status: 503, headers },
     );
   }
 }
