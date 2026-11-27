@@ -289,16 +289,20 @@ export function GuestHome() {
                 Découvrir la bibliothèque
               </Link>
             </div>
-            <div className="relative reveal reveal-delay-2 lg:justify-self-end">
+            <div className="relative w-full max-w-[360px] justify-self-center reveal reveal-delay-2 lg:justify-self-end">
               <div className="absolute -left-5 -top-5 z-10 flex h-20 w-20 -rotate-12 flex-col items-center justify-center rounded-full border border-creativity/70 bg-night text-center text-[9px] font-bold uppercase leading-4 tracking-[0.12em] text-creativity sm:-left-10 sm:-top-8">
                 <span>édition</span><span className="font-display text-xl leading-5 text-ivory">02</span><span>exclusive</span>
               </div>
-              <div className="royal-panel mx-auto flex aspect-[0.76] max-w-[300px] items-center justify-center border border-ivory/10 bg-night-soft p-6 shadow-[20px_30px_80px_rgba(0,0,0,0.38)] sm:max-w-[360px] sm:p-10">
-                <div className="cover-art aspect-[0.72] w-full max-w-[235px] p-5" style={{ background: 'linear-gradient(145deg, rgb(var(--energy)), rgb(var(--night-soft)) 42%, rgb(var(--night)) 86%)' }}>
+              <div className="royal-panel mx-auto flex aspect-[0.76] min-h-[20rem] w-full max-w-[300px] items-center justify-center border border-ivory/10 bg-night-soft p-6 shadow-[20px_30px_80px_rgba(0,0,0,0.38)] sm:max-w-[360px] sm:p-10">
+                <div className="cover-art grid aspect-[0.72] min-h-[17rem] w-full max-w-[235px] p-5" style={{ background: 'linear-gradient(145deg, rgb(var(--energy)), rgb(var(--night-soft)) 42%, rgb(var(--night)) 86%)' }}>
                   <div className="cover-orbit" />
-                  <div className="relative z-[3] flex h-full flex-col justify-between">
+                  <div className="relative z-[3] flex flex-col justify-between gap-3">
                     <div className="flex justify-between text-[9px] font-semibold uppercase tracking-[0.2em] text-white"><BrandLogo size={28} /><span>02</span></div>
-                    <div><Sparkles className="mb-6 h-7 w-7 text-ivory" strokeWidth={1.2} /><p className="font-display text-4xl leading-[0.93] text-ivory">The<br />upper<br /><i>chapter</i></p><p className="mt-3 text-[9px] uppercase tracking-[0.18em] text-ivory">Cotonou · 2026</p></div>
+                    <div>
+                      <Sparkles className="mb-3 h-6 w-6 text-ivory sm:mb-5 sm:h-7 sm:w-7" strokeWidth={1.2} />
+                      <p className="font-display text-3xl leading-[0.93] text-ivory sm:text-4xl">The<br />upper<br /><i>chapter</i></p>
+                      <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-ivory">Cotonou · 2026</p>
+                    </div>
                   </div>
                 </div>
               </div>
