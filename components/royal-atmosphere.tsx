@@ -31,13 +31,17 @@ export function RoyalAtmosphere() {
       const crest = new THREE.Group();
       scene.add(crest);
 
-      const gold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.58, roughness: 0.32 });
-      const ruby = new THREE.MeshStandardMaterial({
-        color: 0x9b1838, emissive: 0x580f28, emissiveIntensity: 0.42, roughness: 0.28, metalness: 0.28,
+      const theme = getComputedStyle(element);
+      const energy = `rgb(${theme.getPropertyValue('--energy').trim().replaceAll(' ', ', ')})`;
+      const creativity = `rgb(${theme.getPropertyValue('--creativity').trim().replaceAll(' ', ', ')})`;
+      const ivory = `rgb(${theme.getPropertyValue('--ivory').trim().replaceAll(' ', ', ')})`;
+      const ringMaterial = new THREE.MeshStandardMaterial({ color: energy, metalness: 0.58, roughness: 0.32 });
+      const jewelMaterial = new THREE.MeshStandardMaterial({
+        color: creativity, emissive: energy, emissiveIntensity: 0.42, roughness: 0.28, metalness: 0.28,
       });
-      const outer = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.026, 8, 72), gold);
-      const inner = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.014, 6, 64), gold);
-      const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(1.04), ruby);
+      const outer = new THREE.Mesh(new THREE.TorusGeometry(1.72, 0.026, 8, 72), ringMaterial);
+      const inner = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.014, 6, 64), ringMaterial);
+      const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(1.04), jewelMaterial);
       jewel.scale.set(0.76, 1.35, 0.73);
       jewel.rotation.y = 0.48;
       inner.rotation.y = 0.35;
@@ -48,14 +52,14 @@ export function RoyalAtmosphere() {
       const particleGeometry = new THREE.BufferGeometry();
       particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       const particleMaterial = new THREE.PointsMaterial({
-        color: 0xe8c98a, size: 0.042, transparent: true, opacity: 0.65, depthWrite: false,
+        color: ivory, size: 0.042, transparent: true, opacity: 0.65, depthWrite: false,
       });
       const particles = new THREE.Points(particleGeometry, particleMaterial);
-      scene.add(particles, new THREE.AmbientLight(0xe8c98a, 0.65));
-      const light = new THREE.DirectionalLight(0xe8c98a, 3.1);
+      scene.add(particles, new THREE.AmbientLight(ivory, 0.65));
+      const light = new THREE.DirectionalLight(ivory, 3.1);
       light.position.set(-3, 4, 5);
       scene.add(light);
-      const rim = new THREE.DirectionalLight(0x9b1838, 2.5);
+      const rim = new THREE.DirectionalLight(creativity, 2.5);
       rim.position.set(4, -1, 3);
       scene.add(rim);
 
@@ -115,7 +119,7 @@ export function RoyalAtmosphere() {
         window.removeEventListener('pointermove', parallax);
         document.removeEventListener('visibilitychange', sync);
         delete element.dataset.ready;
-        [outer.geometry, inner.geometry, jewel.geometry, particleGeometry, gold, ruby, particleMaterial]
+        [outer.geometry, inner.geometry, jewel.geometry, particleGeometry, ringMaterial, jewelMaterial, particleMaterial]
           .forEach((resource) => resource.dispose());
         renderer.dispose();
       };

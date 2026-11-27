@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --ink: #050508;
-  --ink-soft: #121218;
-  --paper: #f5f0e8;
-  --cream: #f5f0e8;
-  --muted: #a7a3ad;
-  --gold: #d4af37;
-  --gold-soft: #e8c98a;
-  --red: #9b1838;
-  --wine: #580f28;
-  --line: rgb(212 175 55 / 0.24);
+  --night: 11 16 32; /* #0B1020 */
+  --night-soft: 20 29 53;
+  --energy: 37 99 235; /* #2563EB */
+  --energy-light: 143 181 255;
+  --creativity: 255 107 53; /* #FF6B35 */
+  --ivory: 247 245 233; /* #F7F5E9 */
+  --white: 255 255 255; /* #FFFFFF */
+  --soft-text: 189 198 221;
+  --line: rgb(var(--energy) / 0.42);
+  --border: 220 39% 28%;
 }
 
 @layer base {
@@ -25,14 +25,14 @@
   }
 
   body {
-    background: var(--ink);
-    color: var(--paper);
+    background: rgb(var(--night));
+    color: rgb(var(--ivory));
     margin: 0;
   }
 
   ::selection {
-    background: var(--gold);
-    color: var(--ink);
+    background: rgb(var(--energy));
+    color: rgb(var(--white));
   }
 }
 
@@ -48,9 +48,9 @@
 
 .secret-page {
   background:
-    radial-gradient(ellipse at 80% 8%, rgb(88 15 40 / 0.48), transparent 35rem),
-    radial-gradient(ellipse at 2% 52%, rgb(155 24 56 / 0.13), transparent 29rem),
-    var(--ink);
+    radial-gradient(ellipse at 80% 8%, rgb(var(--energy) / 0.48), transparent 35rem),
+    radial-gradient(ellipse at 2% 52%, rgb(var(--creativity) / 0.13), transparent 29rem),
+    rgb(var(--night));
   min-height: 100vh;
   position: relative;
   overflow: clip;
@@ -73,7 +73,7 @@
 }
 
 .eyebrow {
-  color: var(--gold-soft);
+  color: rgb(var(--creativity));
   font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.22em;
@@ -109,7 +109,7 @@
 }
 
 .cover-art::before {
-  border: 1px solid rgba(247, 243, 234, 0.4);
+  border: 1px solid rgb(var(--ivory) / 0.4);
   content: '';
   inset: 12px;
   pointer-events: none;
@@ -118,7 +118,7 @@
 }
 
 .cover-art::after {
-  background: linear-gradient(135deg, transparent 40%, rgba(255, 255, 255, 0.2), transparent 60%);
+  background: linear-gradient(135deg, transparent 40%, rgb(var(--creativity) / 0.24), transparent 60%);
   content: '';
   inset: 0;
   position: absolute;
@@ -132,7 +132,7 @@
 }
 
 .cover-orbit {
-  border: 1px solid rgba(247, 243, 234, 0.28);
+  border: 1px solid rgb(var(--ivory) / 0.28);
   border-radius: 999px;
   height: 140%;
   left: -20%;
@@ -143,7 +143,7 @@
 }
 
 .cover-orbit::after {
-  background: var(--paper);
+  background: rgb(var(--ivory));
   border-radius: 999px;
   content: '';
   height: 7px;
@@ -175,11 +175,11 @@
 
 .royal-title {
   overflow-wrap: anywhere;
-  text-shadow: 0 0 42px rgb(212 175 55 / 0.19), 0 9px 24px rgb(0 0 0 / 0.84);
+  text-shadow: 0 0 42px rgb(var(--energy) / 0.19), 0 9px 24px rgb(0 0 0 / 0.84);
 }
 
 .royal-title span:first-child {
-  color: var(--gold-soft);
+  color: rgb(var(--creativity));
 }
 
 .royal-atmosphere {
@@ -202,8 +202,8 @@
 
 .royal-aura {
   background:
-    radial-gradient(ellipse at 57% 49%, rgb(155 24 56 / 0.34), transparent 57%),
-    radial-gradient(ellipse at 65% 26%, rgb(232 201 138 / 0.14), transparent 54%);
+    radial-gradient(ellipse at 57% 49%, rgb(var(--creativity) / 0.34), transparent 57%),
+    radial-gradient(ellipse at 65% 26%, rgb(var(--energy-light) / 0.14), transparent 54%);
 }
 
 .royal-atmosphere canvas {
@@ -224,8 +224,8 @@
 .royal-reader {
   border: 1px solid var(--line);
   border-radius: 0.85rem;
-  background: linear-gradient(145deg, rgb(18 18 24 / 0.88), rgb(29 12 22 / 0.85));
-  box-shadow: inset 0 1px 0 rgb(232 201 138 / 0.13), 0 24px 75px rgb(0 0 0 / 0.53);
+  background: linear-gradient(145deg, rgb(var(--night-soft) / 0.88), rgb(var(--night) / 0.85));
+  box-shadow: inset 0 1px 0 rgb(var(--energy-light) / 0.13), 0 24px 75px rgb(0 0 0 / 0.53);
 }
 
 .royal-nav {
@@ -235,8 +235,8 @@
 
 .royal-emblem {
   border-radius: 50% 50% 0.35rem 0.35rem;
-  background: linear-gradient(150deg, var(--wine), var(--ink-soft) 75%);
-  box-shadow: 8px 10px 0 rgb(0 0 0 / 0.26), 0 12px 44px rgb(155 24 56 / 0.27);
+  background: linear-gradient(150deg, rgb(var(--energy) / 0.4), rgb(var(--night-soft)) 75%);
+  box-shadow: 8px 10px 0 rgb(0 0 0 / 0.26), 0 12px 44px rgb(var(--creativity) / 0.27);
 }
 
 .royal-emblem > div {
@@ -244,10 +244,10 @@
 }
 
 .royal-button {
-  border: 1px solid var(--gold-soft);
+  border: 1px solid rgb(var(--energy-light) / 0.65);
   border-radius: 0.35rem;
-  background: linear-gradient(115deg, #b8902c, var(--gold-soft) 49%, var(--gold));
-  box-shadow: 0 7px 28px rgb(212 175 55 / 0.18), inset 0 1px 0 rgb(245 240 232 / 0.52);
+  background: rgb(var(--energy));
+  box-shadow: 0 7px 28px rgb(var(--energy) / 0.18), inset 0 1px 0 rgb(var(--white) / 0.52);
   transition: transform 220ms ease, box-shadow 220ms ease;
 }
 
@@ -257,23 +257,23 @@
 }
 
 .secret-page :is(button, a, input):focus-visible {
-  outline: 2px solid var(--gold-soft);
+  outline: 2px solid rgb(var(--energy-light));
   outline-offset: 4px;
 }
 
 .cover-art {
-  border: 1px solid var(--gold);
+  border: 1px solid rgb(var(--energy));
   border-radius: 0.18rem 0.7rem 0.7rem 0.18rem;
-  box-shadow: 5px 3px 0 #af8d45, 9px 6px 0 #580f28, 14px 14px 28px rgb(0 0 0 / 0.6);
+  box-shadow: 5px 3px 0 rgb(var(--energy) / 0.55), 9px 6px 0 rgb(var(--night-soft)), 14px 14px 28px rgb(0 0 0 / 0.6);
 }
 
 .cover-art::before {
-  border-color: rgb(232 201 138 / 0.5);
+  border-color: rgb(var(--energy-light) / 0.5);
   border-radius: 48% 48% 0.25rem 0.25rem / 26% 26% 0.25rem 0.25rem;
 }
 
 .cover-orbit {
-  border-color: rgb(212 175 55 / 0.33);
+  border-color: rgb(var(--energy) / 0.33);
 }
 
 .cover-art .font-display {
@@ -285,12 +285,12 @@
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .royal-book:hover {
     transform: perspective(900px) translateY(-6px) rotateX(3deg) rotateY(-4deg);
-    box-shadow: inset 0 1px 0 rgb(232 201 138 / 0.25), 0 26px 60px rgb(88 15 40 / 0.42);
+    box-shadow: inset 0 1px 0 rgb(var(--energy-light) / 0.25), 0 26px 60px rgb(var(--energy) / 0.42);
   }
 
   .royal-button:hover:not(:disabled) {
     transform: perspective(550px) translateY(-3px) rotateX(7deg);
-    box-shadow: 0 12px 36px rgb(212 175 55 / 0.3);
+    box-shadow: 0 12px 36px rgb(var(--energy) / 0.3);
   }
 }
 
@@ -310,6 +310,6 @@
   }
 
   .royal-panel {
-    box-shadow: inset 0 1px 0 rgb(232 201 138 / 0.13), 0 14px 36px rgb(0 0 0 / 0.44);
+    box-shadow: inset 0 1px 0 rgb(var(--energy-light) / 0.13), 0 14px 36px rgb(0 0 0 / 0.44);
   }
 }

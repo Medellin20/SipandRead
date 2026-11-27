@@ -37,18 +37,9 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
       return NextResponse.json({ error: 'PDF introuvable.' }, { status: 404, headers });
     }
 
-    const { data: pdf, error } = await supabase.storage.from(privateBookBucket).download(path);
+    const { data, error } = await supabase.storage.from(privateBookBucket).createSignedUrl(path, 60 * 15);
     if (error) throw error;
-
-    return new NextResponse(pdf.stream(), {
-      headers: {
-        ...headers,
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': 'inline',
-        'Content-Length': String(pdf.size),
-        'X-Content-Type-Options': 'nosniff',
-      },
-    });
+    return NextResponse.redirect(data.signedUrl, { headers });
   } catch {
     return NextResponse.json({ error: 'Le PDF est momentanément indisponible.' }, { status: 503, headers });
   }

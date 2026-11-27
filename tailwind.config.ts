@@ -20,6 +20,14 @@ const config: Config = {
         sm: 'calc(var(--radius) - 4px)',
       },
       colors: {
+        'night': 'rgb(var(--night) / <alpha-value>)',
+        'night-soft': 'rgb(var(--night-soft) / <alpha-value>)',
+        'energy': 'rgb(var(--energy) / <alpha-value>)',
+        'energy-light': 'rgb(var(--energy-light) / <alpha-value>)',
+        'creativity': 'rgb(var(--creativity) / <alpha-value>)',
+        'ivory': 'rgb(var(--ivory) / <alpha-value>)',
+        'white': 'rgb(var(--white) / <alpha-value>)',
+        'soft-text': 'rgb(var(--soft-text) / <alpha-value>)',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         card: {
