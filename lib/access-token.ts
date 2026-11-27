@@ -1,0 +1,40 @@
+import { createHmac, timingSafeEqual } from 'crypto';
+
+const tokenLifetimeSeconds = 60 * 60 * 24 * 30;
+
+function getSecret(): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    throw new Error('AUTH_SECRET is not configured');
+  }
+  return secret;
+}
+
+function sign(value: string): string {
+  return createHmac('sha256', getSecret()).update(value).digest('base64url');
+}
+
+export function createAccessToken(): string {
+  const expiresAt = Math.floor(Date.now() / 1000) + tokenLifetimeSeconds;
+  const payload = `${expiresAt}.${crypto.randomUUID()}`;
+  return `${payload}.${sign(payload)}`;
+}
+
+export function verifyAccessToken(token: string | undefined): boolean {
+  if (!token) return false;
+
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+
+  const [expiresAt, nonce, signature] = parts;
+  const payload = `${expiresAt}.${nonce}`;
+  const expectedSignature = sign(payload);
+  const provided = Buffer.from(signature);
+  const expected = Buffer.from(expectedSignature);
+
+  if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+    return false;
+  }
+
+  return Number(expiresAt) > Math.floor(Date.now() / 1000);
+}
