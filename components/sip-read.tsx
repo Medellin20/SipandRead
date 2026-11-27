@@ -254,7 +254,7 @@ export function GuestShell({ children }: { children: ReactNode }) {
         {menuOpen && (
           <nav className="mx-auto mt-4 flex max-w-7xl flex-col gap-1 border-t border-ivory/10 pt-3 lg:hidden">
             {guestLinks.map(({ href, label }) => (
-              <Link key={href} href={href} onClick={() => setMenuOpen(false)} aria-current={pathname === href ? 'page' : undefined} className="flex items-center justify-between py-3 text-left text-xs font-bold uppercase tracking-[0.16em] text-energy-light hover:text-white aria-[current=page]:text-white">{label}<ArrowUpRight className="h-4 w-4" /></Link>
+              <Link key={href} href={href} prefetch={href === '/partenaires' ? false : undefined} onClick={() => setMenuOpen(false)} aria-current={pathname === href ? 'page' : undefined} className="flex items-center justify-between py-3 text-left text-xs font-bold uppercase tracking-[0.16em] text-energy-light hover:text-white aria-[current=page]:text-white">{label}<ArrowUpRight className="h-4 w-4" /></Link>
             ))}
           </nav>
         )}

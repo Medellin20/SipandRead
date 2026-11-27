@@ -2,6 +2,8 @@ import { readSponsors } from '@/lib/event-data';
 import { eventPanel } from '@/lib/event-forms';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = { title: 'Sponsors & partenaires | Sip & Read' };
 
 export default async function PartnersPage() {
