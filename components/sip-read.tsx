@@ -106,14 +106,17 @@ function CountdownBlock({ countdown }: { countdown: Countdown }) {
     ['heures', countdown.hours],
     ['minutes', countdown.minutes],
     ['secondes', countdown.seconds],
-  ];
+  ] as const;
 
   return (
-    <div className="grid grid-cols-4 gap-2 sm:gap-3">
+    <div className="grid grid-cols-4 gap-1.5 sm:gap-3" role="group" aria-label="Temps restant avant la soirée">
       {units.map(([label, value]) => (
-        <div key={label} className="border border-ivory/15 bg-ivory/[0.035] px-2 py-3 text-center backdrop-blur-sm sm:px-4 sm:py-4">
-          <p className="font-display text-2xl text-ivory sm:text-3xl">{formatUnit(value as number)}</p>
-          <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-soft-text">{label}</p>
+        <div key={label} className={`countdown-card min-w-0 px-1 py-3 text-center sm:px-2 sm:py-5 ${label === 'secondes' ? 'countdown-card-seconds' : ''}`}>
+          <p className="font-display text-[clamp(1.65rem,4vw,2.75rem)] leading-none tabular-nums">
+            <span key={value} className="countdown-digit inline-block">{formatUnit(value)}</span>
+          </p>
+          <p className="mt-2 text-[clamp(0.5rem,1.4vw,0.625rem)] font-semibold uppercase tracking-wide text-soft-text">{label}</p>
+          {label === 'secondes' && <span key={value} className="countdown-tick" aria-hidden="true" />}
         </div>
       ))}
     </div>

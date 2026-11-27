@@ -363,3 +363,53 @@
   from { opacity: 0.35; transform: translateY(16px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
+
+.countdown-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(var(--energy-light) / 0.27);
+  border-radius: 0.75rem;
+  color: rgb(var(--ivory));
+  background: linear-gradient(160deg, rgb(var(--energy) / 0.18), rgb(var(--night)) 85%);
+  box-shadow: inset 0 1px rgb(var(--ivory) / 0.08), 0 8px 20px rgb(var(--night) / 0.4);
+}
+
+.countdown-card-seconds {
+  border-color: rgb(var(--creativity) / 0.58);
+  color: rgb(var(--creativity));
+  background: linear-gradient(160deg, rgb(var(--creativity) / 0.18), rgb(var(--night)) 85%);
+}
+
+.countdown-tick {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: rgb(var(--creativity));
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .countdown-digit {
+    animation: countdown-digit-in 320ms ease-out;
+  }
+
+  .countdown-tick {
+    animation: countdown-tick-fill 1s linear both;
+  }
+}
+
+@keyframes countdown-digit-in {
+  from {
+    opacity: 0.55;
+    transform: translateY(0.28em) rotateX(-32deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
+}
+
+@keyframes countdown-tick-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
