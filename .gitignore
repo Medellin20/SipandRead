@@ -36,3 +36,6 @@ yarn-error.log*
 next-env.d.ts
 
 /public/pdfjs/
+
+# Private invitation codes for distribution
+/codes-confirmation-prives.csv

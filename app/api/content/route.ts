@@ -32,7 +32,7 @@ export async function GET() {
       ...book,
       reader_url: book.reader_url?.startsWith(privateBookPrefix)
         ? `/api/content/${book.id}/pdf`
-        : book.reader_url,
+        : null,
     }));
 
     return NextResponse.json({ books }, { headers });

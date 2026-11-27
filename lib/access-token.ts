@@ -1,6 +1,8 @@
+import 'server-only';
+
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
-const tokenLifetimeSeconds = 60 * 60 * 24 * 30;
+export const accessSessionSeconds = 60 * 60 * 24 * 30;
 
 function getSecret(): string {
   const secret = process.env.AUTH_SECRET;
@@ -11,11 +13,11 @@ function getSecret(): string {
 }
 
 function sign(value: string): string {
-  return createHmac('sha256', getSecret()).update(value).digest('base64url');
+  return createHmac('sha256', getSecret()).update(`sip-read-library-single-use:${value}`).digest('base64url');
 }
 
 export function createAccessToken(): string {
-  const expiresAt = Math.floor(Date.now() / 1000) + tokenLifetimeSeconds;
+  const expiresAt = Math.floor(Date.now() / 1000) + accessSessionSeconds;
   const payload = `${expiresAt}.${randomUUID()}`;
   return `${payload}.${sign(payload)}`;
 }

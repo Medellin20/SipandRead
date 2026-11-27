@@ -12,7 +12,6 @@ import {
   ArrowDown,
   ArrowUpRight,
   BookOpen,
-  CalendarDays,
   Check,
   ChevronDown,
   Clock3,
@@ -146,7 +145,7 @@ function Cover({ book, large = false }: { book: Book; large?: boolean }) {
   );
 }
 
-export function InvitationPage() {
+export function LibraryAccessForm() {
   const router = useRouter();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
@@ -155,7 +154,7 @@ export function InvitationPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!code.trim()) {
-      setError('Entrez votre code d’invitation pour continuer.');
+      setError('Entrez votre code de confirmation pour continuer.');
       return;
     }
 
@@ -174,7 +173,7 @@ export function InvitationPage() {
         return;
       }
 
-      router.replace('/accueil');
+      router.refresh();
     } catch {
       setError('La connexion a été interrompue. Réessayez dans un instant.');
     } finally {
@@ -183,81 +182,39 @@ export function InvitationPage() {
   }
 
   return (
-    <main className="secret-page page-content royal-gate flex min-h-screen flex-col px-6 py-6 sm:px-10 sm:py-8">
-      <RoyalAtmosphere />
-      <header className="relative flex items-center justify-between">
-        <BrandMark />
-        <div className="hidden items-center gap-2 text-[10px] font-bold uppercase tracking-[0.18em] text-soft-text sm:flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-creativity shadow-[0_0_12px_rgb(var(--creativity))]" />
-          Accès privé
+    <section className="mx-auto w-full max-w-xl px-6 py-24 sm:py-32">
+      <div className="royal-panel p-6 shadow-2xl backdrop-blur-md sm:p-8">
+        <div className="mb-8 flex items-start justify-between">
+          <div>
+            <div className="mb-4 flex h-11 w-11 items-center justify-center border border-creativity/50 text-creativity"><LockKeyhole className="h-5 w-5" strokeWidth={1.5} /></div>
+            <h2 className="font-display text-3xl text-ivory">Bibliothèque privée</h2>
+            <p className="mt-2 text-sm leading-6 text-soft-text">Saisissez votre code de confirmation à usage unique.</p>
+          </div>
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-creativity">S2 / 26</span>
         </div>
-      </header>
-
-      <div className="relative mx-auto flex w-full max-w-6xl flex-1 items-center py-12 lg:py-20">
-        <div className="grid w-full items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16">
-          <div className="reveal">
-            <div className="float-mark royal-emblem mb-8 hidden h-32 w-28 border border-creativity/50 bg-creativity/[0.04] p-4 sm:block">
-              <div className="flex h-full flex-col justify-between border border-creativity/20 p-3">
-                <div className="flex justify-between text-[8px] uppercase tracking-[0.2em] text-creativity"><BrandLogo size={23} decorative /><span>02</span></div>
-                <Sparkles className="h-7 w-7 text-creativity" strokeWidth={1.2} />
-                <p className="font-display text-lg leading-none text-ivory">The<br />secret<br />chapter</p>
-              </div>
-            </div>
-            <p className="eyebrow">Invitation saison 02</p>
-            <h1 className="mt-6 max-w-3xl font-display royal-title text-[clamp(2.15rem,8vw,5.15rem)] leading-[1.02] text-ivory">
-              Entrez dans<br /><span className="text-creativity">le chapitre</span><br /><i>supérieur.</i>
-            </h1>
-            <p className="mt-7 max-w-md text-sm leading-7 text-soft-text sm:text-base">
-              Une soirée de lecture immersive à Cotonou. Des livres, une même fréquence, et quelques secrets réservés aux initiés.
-            </p>
-            <div className="mt-10 flex items-center gap-4 text-xs text-soft-text">
-              <CalendarDays className="h-4 w-4 text-creativity" />
-              <span>19 décembre 2026 <span className="mx-2 text-creativity">·</span> dès 17 h</span>
-            </div>
-          </div>
-
-          <div className="reveal reveal-delay-2 lg:pl-8">
-            <div className="royal-panel p-6 shadow-2xl backdrop-blur-md sm:p-8">
-              <div className="mb-8 flex items-start justify-between">
-                <div>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center border border-creativity/50 text-creativity"><LockKeyhole className="h-5 w-5" strokeWidth={1.5} /></div>
-                  <h2 className="font-display text-3xl text-ivory">Le seuil</h2>
-                  <p className="mt-2 text-sm leading-6 text-soft-text">Votre code ouvre les portes de la bibliothèque.</p>
-                </div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-creativity">S2 / 26</span>
-              </div>
-              <form onSubmit={handleSubmit}>
-                <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft-text" htmlFor="access-code">Code d’invitation</label>
-                <input
-                  id="access-code"
-                  type="password"
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
-                  placeholder="••••••••••"
-                  autoComplete="off"
-                  className="h-14 w-full border border-ivory/20 bg-night/70 px-4 text-base tracking-[0.22em] text-ivory outline-none transition placeholder:text-soft-text/50 focus:border-energy-light"
-                />
-                {error && <p className="mt-3 text-xs leading-5 text-creativity">{error}</p>}
-                <button disabled={loading} className="royal-button mt-5 flex h-14 w-full items-center justify-between bg-energy px-5 text-xs font-bold uppercase tracking-[0.16em] text-white transition disabled:cursor-wait disabled:opacity-60" type="submit">
-                  <span>{loading ? 'Vérification…' : 'Ouvrir le chapitre'}</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
-              </form>
-              <div className="mt-6 flex items-start gap-3 border-t border-ivory/10 pt-5 text-[11px] leading-5 text-soft-text">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-creativity" />
-                <span>L’accès est réservé aux participants de Sip &amp; Read. Votre invitation reste personnelle.</span>
-              </div>
-            </div>
-            <p className="mt-5 text-center text-[10px] uppercase tracking-[0.18em] text-soft-text/70">La saison 2 commence ici</p>
-          </div>
+        <form onSubmit={handleSubmit}>
+          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft-text" htmlFor="access-code">Code de confirmation</label>
+          <input
+            id="access-code"
+            type="password"
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            placeholder="••••••••••"
+            autoComplete="off"
+            className="h-14 w-full border border-ivory/20 bg-night/70 px-4 text-base tracking-[0.22em] text-ivory outline-none transition placeholder:text-soft-text/50 focus:border-energy-light"
+          />
+          {error && <p className="mt-3 text-xs leading-5 text-creativity">{error}</p>}
+          <button disabled={loading} className="royal-button mt-5 flex h-14 w-full items-center justify-between bg-energy px-5 text-xs font-bold uppercase tracking-[0.16em] text-white transition disabled:cursor-wait disabled:opacity-60" type="submit">
+            <span>{loading ? 'Vérification…' : 'Ouvrir la bibliothèque'}</span>
+            <ArrowUpRight className="h-4 w-4" />
+          </button>
+        </form>
+        <div className="mt-6 flex items-start gap-3 border-t border-ivory/10 pt-5 text-[11px] leading-5 text-soft-text">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-creativity" />
+          <span>L’accès est réservé aux participants de Sip &amp; Read. Votre invitation reste personnelle.</span>
         </div>
       </div>
-
-      <footer className="flex flex-col gap-3 border-t border-ivory/10 pt-5 text-[10px] uppercase tracking-[0.16em] text-soft-text sm:flex-row sm:items-center sm:justify-between">
-        <span>Cotonou · Bénin</span>
-        <span className="flex items-center gap-2">Une expérience <BrandLogo size={26} /></span>
-      </footer>
-    </main>
+    </section>
   );
 }
 
@@ -375,7 +332,7 @@ export function LibraryPage() {
       try {
         const response = await fetch('/api/content', { signal: controller.signal });
         if (response.status === 401) {
-          router.replace('/');
+          router.refresh();
           return;
         }
         if (!response.ok) {
@@ -425,14 +382,7 @@ export function LibraryPage() {
         </section>
 
       {selectedBook && <div className="fixed inset-0 z-50 flex items-end justify-center bg-night/85 p-0 backdrop-blur-sm sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={`Lecture de ${selectedBook.title}`}><div className={`royal-reader flex w-full max-w-3xl flex-col border border-ivory/15 bg-night-soft shadow-2xl ${selectedBook.reader_url ? 'h-[100dvh] min-h-0 rounded-none sm:h-[90dvh] sm:rounded-lg' : 'max-h-[92dvh] overflow-y-auto'}`}><div className="sticky top-0 z-10 flex shrink-0 items-center justify-between gap-3 border-b border-ivory/10 bg-night-soft/95 px-5 py-4 backdrop-blur-md sm:px-7"><div><p className="text-[9px] font-bold uppercase tracking-[0.18em] text-creativity">Lecture privée</p><h2 className="mt-1 break-words font-display text-lg text-ivory sm:text-2xl">{selectedBook.title}</h2></div><button onClick={() => setSelectedBook(null)} className="flex h-11 w-11 shrink-0 items-center justify-center border border-ivory/15 text-ivory transition hover:border-energy-light hover:text-energy-light" aria-label="Fermer"><X className="h-4 w-4" /></button></div>{selectedBook.reader_url ? (
-        /^\/api\/content\/[^/]+\/pdf$/.test(selectedBook.reader_url) ? (
-          <PdfReader key={selectedBook.id} url={selectedBook.reader_url} />
-        ) : (
-          <>
-            <iframe title={selectedBook.title} src={selectedBook.reader_url} className="min-h-0 w-full flex-1" />
-            <a href={selectedBook.reader_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center px-5 text-sm text-energy-light underline">Ouvrir dans un nouvel onglet</a>
-          </>
-        )
+        <PdfReader key={selectedBook.id} url={selectedBook.reader_url} />
       ) : <div className="grid gap-8 px-6 py-10 sm:grid-cols-[220px_1fr] sm:px-10 sm:py-12"><div className="flex justify-center"><Cover book={selectedBook} large /></div><div className="self-center"><div className="flex items-center gap-2 text-xs text-creativity"><Ticket className="h-4 w-4" /> Accès réservé aux invités</div><h3 className="mt-5 font-display text-4xl leading-none text-ivory">Votre exemplaire<br /><i>arrive bientôt.</i></h3><p className="mt-5 text-sm leading-7 text-soft-text">Le contenu numérique de ce chapitre sera disponible dès que le fichier final et ses droits de diffusion auront été confirmés. Votre accès est déjà activé.</p><div className="mt-8 flex items-center gap-4 border-t border-ivory/10 pt-5"><button onClick={() => setReadingSize(readingSize === 'large' ? 'small' : readingSize === 'small' ? 'medium' : 'large')} className="text-[10px] font-bold uppercase tracking-[0.16em] text-energy-light hover:text-white">Taille du texte · {readingSize}</button><span className="h-1 w-1 rounded-full bg-creativity" /><span className="text-[10px] uppercase tracking-[0.16em] text-soft-text">Format en préparation</span></div></div></div>}</div></div>}
     </>
   );
