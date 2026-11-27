@@ -1,9 +1,6 @@
 import './globals.css';
 import { SiteAmbience } from '@/components/site-ambience';
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
-
-const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Sip & Read — Saison 2',
@@ -17,7 +14,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="fr">
-      <body className={inter.className}>
+      <body>
         <SiteAmbience />
         {children}
       </body>

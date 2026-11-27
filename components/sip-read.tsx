@@ -1,11 +1,13 @@
 'use client';
 
+import { BrandStory } from '@/components/brand-story';
 import { PdfReader } from '@/components/pdf-reader';
 import { RoyalAtmosphere } from '@/components/royal-atmosphere';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
+import { useInView } from 'framer-motion';
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -94,7 +96,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-3">
       <BrandLogo size={compact ? 36 : 62} />
-      <p className="text-[9px] font-bold uppercase tracking-[0.24em] text-creativity">Le chapitre supérieur</p>
+      <p className="font-editorial text-sm text-creativity">Une page, une gorgée.</p>
     </div>
   );
 }
@@ -350,7 +352,7 @@ export function GuestHome() {
                   </div>
                 </div>
               </div>
-              <p className="mt-5 text-center text-[10px] uppercase tracking-[0.23em] text-soft-text">Une expérience littéraire immersive</p>
+              <p className="mt-5 text-center font-editorial text-sm text-soft-text">Une expérience littéraire immersive</p>
             </div>
           </div>
         </section>
@@ -362,6 +364,7 @@ export function GuestHome() {
           </div>
         </section>
 
+        <BrandStory />
     </>
   );
 }
@@ -440,17 +443,31 @@ export function LibraryPage() {
 }
 
 export function EventPage() {
+  const surprise = useRef<HTMLParagraphElement>(null);
+  const surpriseVisible = useInView(surprise, { once: true, amount: 0.6 });
+
   return (
+    <>
         <section id="event" className="scroll-mt-24 border-y border-ivory/10 bg-ivory/[0.025] px-6 py-24 sm:px-10 sm:py-32">
           <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:gap-24">
             <div><p className="eyebrow">02 · Le rendez-vous</p><h1 className="mt-6 font-display text-5xl leading-[0.9] text-ivory sm:text-7xl">Une histoire<br />à <span className="text-creativity">vivre.</span></h1><p className="mt-7 max-w-md text-base leading-7 text-soft-text">À la nuit tombée, nous nous retrouvons pour lire autrement : ensemble, à voix haute, puis sur la même fréquence.</p><div className="mt-9 flex flex-wrap gap-3"><span className="border border-creativity/40 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-creativity">Dress code · élégance</span><span className="border border-ivory/15 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.15em] text-soft-text">Cotonou · lieu secret</span></div></div>
             <div className="border-l border-creativity/40 pl-6 sm:pl-10">
               <div className="space-y-0">{schedule.map((item, index) => <div key={item.time} className="group relative grid grid-cols-[68px_1fr] gap-5 border-b border-ivory/10 py-6 first:pt-0 last:border-0"><div className="font-display text-xl text-creativity">{item.time}</div><div><h3 className="font-display text-2xl text-ivory">{item.title}</h3><p className="mt-2 text-sm leading-6 text-soft-text">{item.detail}</p></div>{index < schedule.length - 1 && <span className="absolute -left-[43px] top-[31px] h-2 w-2 rounded-full border border-creativity bg-night" />}</div>)}</div>
-              <div className="mt-5 flex items-center gap-3 text-xs text-soft-text"><Clock3 className="h-4 w-4 text-creativity" /> Programme indicatif · les détails arrivent en avant-première</div>
+              <div className="mt-5 flex items-center gap-3 font-editorial text-sm text-soft-text"><Clock3 className="h-4 w-4 text-creativity" /> Programme indicatif · les détails arrivent en avant-première</div>
             </div>
           </div>
         </section>
-
+        <section className="px-6 pb-16 sm:px-10 sm:pb-24" aria-label="Annonce de fin de soirée">
+          <div className="mx-auto max-w-7xl rounded-[1.5rem] bg-creativity px-5 py-10 text-center text-night sm:px-10 sm:py-14">
+            <p
+              ref={surprise}
+              className={`font-display text-3xl leading-tight sm:text-5xl ${surpriseVisible ? 'evening-surprise-reveal' : ''}`}
+            >
+              Des surprises seront offertes à la fin
+            </p>
+          </div>
+        </section>
+    </>
   );
 }
 
