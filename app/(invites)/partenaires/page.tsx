@@ -14,11 +14,12 @@ export default async function PartnersPage() {
       <h1 className="mb-9 font-display text-4xl text-ivory sm:text-6xl">Sponsors &amp; partenaires</h1>
       {sponsors?.length ? (
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {sponsors.map(({ id, name, logo }) => (
+          {sponsors.map(({ id, name, logo, activity }) => (
             <li key={id} className={eventPanel + ' min-w-0 text-center'}>
               {/* Logos occupy a light surface so transparent logos in dark colors remain visible. */}
               <img src={logo} alt="" loading="lazy" className="h-24 w-full rounded bg-white object-contain p-2" />
               <h2 className="mt-4 break-words font-semibold text-ivory">{name}</h2>
+              {activity && <p className="mt-2 break-words text-sm leading-relaxed text-soft-text">{activity}</p>}
             </li>
           ))}
         </ul>

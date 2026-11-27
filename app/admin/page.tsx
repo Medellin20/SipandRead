@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { AdminField, AdminForm, AdminLogin } from './admin-forms';
 import { getAdminPassword, hasAdminSession } from '@/lib/admin-session';
-import { contactFields, readContacts, readSponsors } from '@/lib/event-data';
+import { contactFields, readContacts, readSponsors, sponsorActivityMaxLength } from '@/lib/event-data';
 import { eventInput, eventPanel } from '@/lib/event-forms';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
@@ -59,16 +59,32 @@ export default async function AdminPage() {
                   <AdminField label="Nom du sponsor ou partenaire">
                     <input className={eventInput} name="name" maxLength={120} required />
                   </AdminField>
+                  <AdminField label="Activité du sponsor (facultatif)">
+                    <input className={eventInput} name="activity" maxLength={sponsorActivityMaxLength} placeholder="Ex. Librairie indépendante à Cotonou" />
+                  </AdminField>
                   <AdminField label="Logo (PNG, JPEG ou WebP, 2 Mo max.)">
                     <input className={eventInput} name="logo" type="file" accept="image/png,image/jpeg,image/webp" required />
                   </AdminField>
                 </AdminForm>
                 {data.sponsors.length > 0 && (
                   <ul className="mt-6 divide-y divide-ivory/15 border-t border-ivory/15">
-                    {data.sponsors.map(({ id, name, logo }) => (
-                      <li key={id} className="flex items-center gap-3 py-2">
-                        <img src={logo} alt="" className="h-10 w-12 rounded bg-white object-contain p-1" loading="lazy" />
-                        <span className="min-w-0 break-words">{name}</span>
+                    {data.sponsors.map(({ id, name, logo, activity }) => (
+                      <li key={id} className="py-3">
+                        <div className="flex items-center gap-3">
+                          <img src={logo} alt="" className="h-10 w-12 rounded bg-white object-contain p-1" loading="lazy" />
+                          <span className="min-w-0 break-words">{name}</span>
+                        </div>
+                        <details className="mt-2">
+                          <summary className="cursor-pointer text-sm text-energy-light">Modifier l’activité</summary>
+                          <div className="mt-3">
+                            <AdminForm action="sponsor-activity" button="Enregistrer l’activité" success="Activité mise à jour.">
+                              <input type="hidden" name="id" value={id} />
+                              <AdminField label={`Activité de ${name} (facultatif)`}>
+                                <input className={eventInput} name="activity" maxLength={sponsorActivityMaxLength} defaultValue={activity ?? ''} />
+                              </AdminField>
+                            </AdminForm>
+                          </div>
+                        </details>
                       </li>
                     ))}
                   </ul>
