@@ -79,6 +79,20 @@ export default async function AdminPage() {
                           <span className="min-w-0 break-words">{name}</span>
                         </div>
                         <details className="mt-2">
+                          <summary className="cursor-pointer text-sm text-energy-light">Modifier le nom et le logo</summary>
+                          <div className="mt-3">
+                            <AdminForm action="sponsor-edit" button="Enregistrer les modifications" success="Partenaire mis à jour.">
+                              <input type="hidden" name="id" value={id} />
+                              <AdminField label="Nom du sponsor ou partenaire">
+                                <input className={eventInput} name="name" maxLength={120} defaultValue={name} required />
+                              </AdminField>
+                              <AdminField label="Nouveau logo (facultatif, PNG, JPEG ou WebP, 2 Mo max.)">
+                                <input className={eventInput} name="logo" type="file" accept="image/png,image/jpeg,image/webp" />
+                              </AdminField>
+                            </AdminForm>
+                          </div>
+                        </details>
+                        <details className="mt-2">
                           <summary className="cursor-pointer text-sm text-energy-light">
                             Ordre d’affichage {displayOrder ?? 'non défini'}
                           </summary>

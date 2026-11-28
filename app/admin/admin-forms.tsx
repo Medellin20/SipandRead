@@ -21,7 +21,7 @@ export function AdminField({ label, children }: { label: string; children: React
   return <label className="block space-y-1 text-sm text-ivory">{label}{children}</label>;
 }
 
-type FormAction = 'login' | 'logout' | 'sponsor' | 'sponsor-activity' | 'sponsor-order' | 'contacts' | 'book';
+type FormAction = 'login' | 'logout' | 'sponsor' | 'sponsor-edit' | 'sponsor-activity' | 'sponsor-order' | 'contacts' | 'book';
 
 export function AdminForm({
   action, button, success, children,
@@ -68,9 +68,12 @@ export function AdminForm({
         await adminRequest('book-publish', { ...Object.fromEntries(fields), id: uploaded.current.id });
         uploaded.current = undefined;
       } else {
-        await adminRequest(action, action === 'sponsor' ? fields : Object.fromEntries(fields));
+        await adminRequest(action, action === 'sponsor' || action === 'sponsor-edit' ? fields : Object.fromEntries(fields));
       }
-      if (action !== 'contacts' && action !== 'sponsor-activity' && action !== 'sponsor-order') form.reset();
+      if (action === 'sponsor-edit') {
+        const logo = form.elements.namedItem('logo');
+        if (logo instanceof HTMLInputElement) logo.value = '';
+      } else if (action !== 'contacts' && action !== 'sponsor-activity' && action !== 'sponsor-order') form.reset();
       if (success) setNotice({ text: success });
       router.refresh();
     } catch (error) {

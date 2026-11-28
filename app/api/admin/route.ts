@@ -67,36 +67,59 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = getSupabaseServerClient();
 
-    if (action === 'sponsor') {
-      const data = await request.formData().catch(() => null);
-      const rawName = data?.get('name');
-      const name = typeof rawName === 'string' ? rawName.trim() : '';
-      const logo = data?.get('logo');
-      const activity = sponsorActivity.safeParse(data?.get('activity') ?? '');
-      const displayOrder = sponsorDisplayOrder.safeParse(data?.get('displayOrder') ?? '');
+    if (action === 'sponsor' || action === 'sponsor-edit') {
+      const editing = action === 'sponsor-edit';
+      const form = await request.formData().catch(() => null);
+      if (!form) return failure('Formulaire partenaire invalide.');
+
+      const name = z.string().trim().min(1).max(120).safeParse(form.get('name'));
+      if (!name.success) return failure('Indiquez un nom de 120 caractères maximum.');
+      const id = z.string().uuid().safeParse(form.get('id'));
+      if (editing && !id.success) return failure('Partenaire invalide.');
+
+      const activity = sponsorActivity.safeParse(editing ? '' : form.get('activity') ?? '');
+      const displayOrder = sponsorDisplayOrder.safeParse(editing ? '' : form.get('displayOrder') ?? '');
       if (!displayOrder.success) return failure(invalidSponsorDisplayOrder);
       if (!activity.success) return failure(`L’activité doit faire ${sponsorActivityMaxLength} caractères maximum.`);
-      if (!name || name.length > 120 || !logo || typeof logo === 'string' || !logo.size || logo.size > 2 * 1024 * 1024) {
-        return failure('Indiquez le nom et choisissez un logo de 2 Mo maximum.');
-      }
-      const format = Object.hasOwn(logoFormats, logo.type) ? logoFormats[logo.type] : undefined;
-      if (!format || !format.matches(Buffer.from(await logo.slice(0, 12).arrayBuffer()))) {
-        return failure('Choisissez une image PNG, JPEG ou WebP.');
+
+      const logo = form.get('logo');
+      const hasLogo = logo !== null && typeof logo !== 'string' && (logo.size > 0 || logo.name !== '');
+      if (typeof logo === 'string' || (!hasLogo && !editing)) {
+        return failure('Choisissez un logo de 2 Mo maximum.');
       }
 
-      const path = `${randomUUID()}.${format.extension}`;
       const bucket = supabase.storage.from(sponsorLogoBucket);
-      const upload = await bucket.upload(path, logo, { contentType: logo.type });
-      if (upload.error) throw upload.error;
-      const { error } = await supabase.from('event_sponsors').insert({
-        name,
-        logo_path: path,
+      let path: string | undefined;
+      if (hasLogo) {
+        if (logo.size === 0 || logo.size > 2 * 1024 * 1024) {
+          return failure('Choisissez un logo de 2 Mo maximum.');
+        }
+        const format = Object.hasOwn(logoFormats, logo.type) ? logoFormats[logo.type] : undefined;
+        if (!format || !format.matches(Buffer.from(await logo.slice(0, 12).arrayBuffer()))) {
+          return failure('Choisissez une image PNG, JPEG ou WebP.');
+        }
+        path = `${randomUUID()}.${format.extension}`;
+        const upload = await bucket.upload(path, logo, { contentType: logo.type });
+        if (upload.error) throw upload.error;
+      }
+
+      const values = {
+        name: name.data,
+        ...(path ? { logo_path: path } : {}),
         ...(activity.data ? { activity: activity.data } : {}),
         ...(displayOrder.data !== null ? { display_order: displayOrder.data } : {}),
-      });
+      };
+      const sponsors = supabase.from('event_sponsors');
+      const { data, error } = id.success && editing
+        ? await sponsors.update(values).eq('id', id.data).select('id').maybeSingle()
+        : await sponsors.insert(values);
       if (error) {
-        if (/^[0-9A-Z]{5}$/.test(error.code)) await bucket.remove([path]);
+        if (path && /^[0-9A-Z]{5}$/.test(error.code)) await bucket.remove([path]);
         throw error;
+      }
+      if (editing && !data) {
+        if (path) await bucket.remove([path]);
+        return failure('Partenaire introuvable.', 404);
       }
       return NextResponse.json({ ok: true });
     }
