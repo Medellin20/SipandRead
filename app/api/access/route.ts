@@ -1,7 +1,6 @@
-import { createHash } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
-import { accessSessionSeconds, createAccessToken } from '@/lib/access-token';
-import { getSupabaseServerClient } from '@/lib/supabase-server';
+import { accessSessionSeconds, createAccessToken, getLibraryAccessCode } from '@/lib/access-token';
 
 export const runtime = 'nodejs';
 
@@ -9,13 +8,18 @@ const headers = { 'Cache-Control': 'private, no-store' };
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
-  const code = typeof body?.code === 'string' ? body.code.trim().toUpperCase() : '';
-  if (!/^(?:[0-9A-F]{32}|[0-9A-F]{8}(?:-[0-9A-F]{8}){3})$/.test(code)) {
-    return NextResponse.json({ error: 'Code de confirmation invalide.' }, { status: 400, headers });
+  const code = typeof body?.code === 'string' ? body.code.trim() : '';
+  if (!code) {
+    return NextResponse.json({ error: 'Entrez le code de la bibliothèque.' }, { status: 400, headers });
   }
 
   try {
-    const codeHash = createHash('sha256').update(code.replaceAll('-', '')).digest('hex');
+    const expected = Buffer.from(getLibraryAccessCode());
+    const provided = Buffer.from(code);
+    if (provided.length !== expected.length || !timingSafeEqual(provided, expected)) {
+      return NextResponse.json({ error: 'Le code de la bibliothèque est incorrect.' }, { status: 401, headers });
+    }
+
     const response = NextResponse.json({ ok: true }, { headers });
     response.cookies.set('sip_read_access', createAccessToken(), {
       httpOnly: true,
@@ -24,21 +28,6 @@ export async function POST(request: Request) {
       path: '/',
       maxAge: accessSessionSeconds,
     });
-
-    const { data, error } = await getSupabaseServerClient()
-      .from('library_confirmation_codes')
-      .update({ used_at: new Date().toISOString() })
-      .eq('code_hash', codeHash)
-      .is('used_at', null)
-      .select('code_hash');
-
-    if (error) throw error;
-    if (data?.length !== 1 || data[0].code_hash !== codeHash) {
-      return NextResponse.json(
-        { error: 'Ce code est incorrect ou a déjà été utilisé.' },
-        { status: 401, headers },
-      );
-    }
 
     return response;
   } catch {

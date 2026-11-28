@@ -12,8 +12,18 @@ function getSecret(): string {
   return secret;
 }
 
+export function getLibraryAccessCode(): string {
+  const code = process.env.SIP_READ_LIBRARY_ACCESS_CODE?.trim();
+  if (!code || code === process.env.SIP_READ_ADMIN_PASSWORD?.trim() || code === process.env.ADMIN_PASSWORD?.trim()) {
+    throw new Error('SIP_READ_LIBRARY_ACCESS_CODE must be configured separately from the admin password');
+  }
+  return code;
+}
+
 function sign(value: string): string {
-  return createHmac('sha256', getSecret()).update(`sip-read-library-single-use:${value}`).digest('base64url');
+  return createHmac('sha256', getSecret())
+    .update(JSON.stringify(['sip-read-library', getLibraryAccessCode(), value]))
+    .digest('base64url');
 }
 
 export function createAccessToken(): string {

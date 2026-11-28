@@ -157,7 +157,7 @@ export function LibraryAccessForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!code.trim()) {
-      setError('Entrez votre code de confirmation pour continuer.');
+      setError('Entrez le code de la bibliothèque pour continuer.');
       return;
     }
 
@@ -191,12 +191,12 @@ export function LibraryAccessForm() {
           <div>
             <div className="mb-4 flex h-11 w-11 items-center justify-center border border-creativity/50 text-creativity"><LockKeyhole className="h-5 w-5" strokeWidth={1.5} /></div>
             <h2 className="font-display text-3xl text-ivory">Bibliothèque privée</h2>
-            <p className="mt-2 text-sm leading-6 text-soft-text">Saisissez votre code de confirmation à usage unique.</p>
+            <p className="mt-2 text-sm leading-6 text-soft-text">Saisissez le code communiqué aux participants.</p>
           </div>
           <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-creativity">S2 / 26</span>
         </div>
         <form onSubmit={handleSubmit}>
-          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft-text" htmlFor="access-code">Code de confirmation</label>
+          <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.18em] text-soft-text" htmlFor="access-code">Code de la bibliothèque</label>
           <input
             id="access-code"
             type="password"
@@ -214,7 +214,7 @@ export function LibraryAccessForm() {
         </form>
         <div className="mt-6 flex items-start gap-3 border-t border-ivory/10 pt-5 text-[11px] leading-5 text-soft-text">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-creativity" />
-          <span>L’accès est réservé aux participants de Sip &amp; Read. Votre invitation reste personnelle.</span>
+          <span>L’accès est réservé aux participants de Sip &amp; Read.</span>
         </div>
       </div>
     </section>
