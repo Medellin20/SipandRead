@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
 export const sponsorLogoBucket = 'event-sponsor-logos';
@@ -19,6 +20,23 @@ export async function readContacts(supabase: ReturnType<typeof getSupabaseServer
     .select('email, phone, whatsapp, address, instagram').eq('id', true).maybeSingle<EventContacts>();
   if (error) throw error;
   return data;
+}
+
+export const loadEventContacts = cache(() => {
+  return Promise.resolve()
+    .then(() => readContacts(getSupabaseServerClient()))
+    .then((contacts) => ({ contacts, unavailable: false }), () => ({ contacts: null, unavailable: true }));
+
+});
+
+export function contactEntries(contacts: EventContacts | null) {
+  return contacts ? [
+    { label: 'E-mail', value: contacts.email, href: contacts.email ? `mailto:${contacts.email}` : null },
+    { label: 'Téléphone', value: contacts.phone, href: contacts.phone ? `tel:${contacts.phone.replace(/[^+\d]/g, '')}` : null },
+    { label: 'WhatsApp', value: contacts.whatsapp, href: contacts.whatsapp ? `https://wa.me/${contacts.whatsapp.replace(/\D/g, '')}` : null },
+    { label: 'Adresse', value: contacts.address, href: null },
+    { label: 'Instagram', value: contacts.instagram ? 'Voir notre profil' : null, href: contacts.instagram },
+  ].filter(({ value }) => value) : [];
 }
 
 export async function readSponsors(supabase: ReturnType<typeof getSupabaseServerClient>) {

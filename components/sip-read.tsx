@@ -1,5 +1,6 @@
 'use client';
 
+import type { contactEntries } from '@/lib/event-data';
 import { BrandStory } from '@/components/brand-story';
 import { PdfReader } from '@/components/pdf-reader';
 import { RoyalAtmosphere } from '@/components/royal-atmosphere';
@@ -20,7 +21,6 @@ import {
   LockKeyhole,
   MapPin,
   Menu,
-  Music2,
   ShieldCheck,
   Sparkles,
   Ticket,
@@ -230,7 +230,10 @@ const guestLinks = [
   { href: '/contacts', label: 'Contacts' },
 ];
 
-export function GuestShell({ children }: { children: ReactNode }) {
+export function GuestShell({ children, contacts }: {
+  children: ReactNode;
+  contacts: ReturnType<typeof contactEntries>;
+}) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -261,7 +264,50 @@ export function GuestShell({ children }: { children: ReactNode }) {
       </header>
 
         <main className="flex-1">{children}</main>
-      <footer className="border-t border-ivory/10 px-6 py-8 sm:px-10"><div className="mx-auto flex max-w-7xl flex-col gap-4 text-[10px] uppercase tracking-[0.16em] text-soft-text sm:flex-row sm:items-center sm:justify-between"><BrandMark compact /><span>© 2026 Sip &amp; Read · Saison 2</span><span className="flex items-center gap-2"><Music2 className="h-3.5 w-3.5 text-creativity" /> Même fréquence, autre monde</span></div></footer>
+        <footer className="border-t border-ivory/10 bg-night/85 px-6 sm:px-10">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-8 py-10 md:grid-cols-3">
+              <div>
+                <Link href="/accueil" className="inline-flex" aria-label="Accueil de Sip &amp; Read">
+                  <BrandMark compact />
+                </Link>
+                <p className="mt-4 font-display text-lg text-ivory">Le Chapitre Supérieur</p>
+                <p className="mt-1 text-sm text-soft-text">19 décembre 2026 · Cotonou</p>
+              </div>
+              <nav aria-label="Navigation de pied de page">
+                <h2 className="mb-3 text-sm font-bold text-ivory">Navigation</h2>
+                <ul className="space-y-2 text-sm">
+                  {guestLinks.map(({ href, label }) => (
+                    <li key={href}>
+                      <Link href={href} aria-current={pathname === href ? 'page' : undefined} className="text-soft-text hover:text-white hover:underline aria-[current=page]:text-ivory">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <section className="min-w-0">
+                <h2 className="mb-3 text-sm font-bold text-ivory">Nous contacter</h2>
+                {contacts.length > 0 && (
+                  <dl className="mb-4 space-y-2 text-sm">
+                    {contacts.map(({ label, value, href }) => (
+                      <div key={label}>
+                        <dt className="text-soft-text">{label}</dt>
+                        <dd className="whitespace-pre-line break-words text-ivory">
+                          {href ? <a href={href} className="text-energy-light underline-offset-4 hover:underline">{value}</a> : value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                <Link href="/contacts" className="inline-flex items-center gap-2 text-sm font-semibold text-energy-light underline-offset-4 hover:underline">
+                  Contacts et avis <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </section>
+            </div>
+            <p className="border-t border-ivory/10 py-5 text-xs text-soft-text">© 2026 Sip &amp; Read · Saison 2</p>
+          </div>
+        </footer>
 
       </div>
     </div>
