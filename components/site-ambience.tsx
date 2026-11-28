@@ -11,26 +11,48 @@ export function SiteAmbience() {
 
     player.volume = 0.25;
 
-    function removeFallback() {
-      document.removeEventListener('click', play, true);
-      document.removeEventListener('keydown', play, true);
-    }
+    let pageActive = true;
 
     function play() {
-      if (player?.paused) void player.play().catch(() => {});
+      if (pageActive && document.visibilityState === 'visible' && player?.paused) {
+        void player.play().catch(() => {});
+      }
     }
 
-    if (!player.paused) return;
+    function syncPlayback() {
+      if (document.visibilityState === 'visible') {
+        play();
+      } else {
+        player?.pause();
+      }
+    }
+
+    function leavePage() {
+      pageActive = false;
+      player?.pause();
+    }
+
+    function returnToPage() {
+      pageActive = true;
+      syncPlayback();
+    }
+
     document.addEventListener('click', play, true);
     document.addEventListener('keydown', play, true);
-    player.addEventListener('playing', removeFallback, { once: true });
-    play();
+    document.addEventListener('visibilitychange', syncPlayback);
+    window.addEventListener('pagehide', leavePage);
+    window.addEventListener('pageshow', returnToPage);
+    syncPlayback();
 
     return () => {
-      removeFallback();
-      player.removeEventListener('playing', removeFallback);
+      leavePage();
+      document.removeEventListener('click', play, true);
+      document.removeEventListener('keydown', play, true);
+      document.removeEventListener('visibilitychange', syncPlayback);
+      window.removeEventListener('pagehide', leavePage);
+      window.removeEventListener('pageshow', returnToPage);
     };
   }, []);
 
-  return <audio ref={audio} src="/audio/ambiance.mp3" autoPlay loop preload="auto" />;
+  return <audio ref={audio} src="/audio/ambiance.mp3" loop preload="auto" />;
 }
