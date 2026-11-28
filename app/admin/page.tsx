@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { AdminField, AdminForm, AdminLogin } from './admin-forms';
 import { getAdminPassword, hasAdminSession } from '@/lib/admin-session';
-import { contactFields, readContacts, readSponsors, sponsorActivityMaxLength } from '@/lib/event-data';
+import { contactFields, readContacts, readSponsors, sponsorActivityMaxLength, sponsorDisplayOrderMax } from '@/lib/event-data';
 import { eventInput, eventPanel } from '@/lib/event-forms';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
@@ -55,6 +55,7 @@ export default async function AdminPage() {
             <div className="grid items-start gap-6 md:grid-cols-2">
               <section id="sponsors" className={eventPanel}>
                 <h2 className="mb-4 font-display text-2xl">Sponsors &amp; partenaires</h2>
+                <p className="mb-4 text-sm text-soft-text">Le numéro le plus bas s’affiche en premier sur la page Partenaires. Les sponsors sans numéro apparaissent ensuite, dans leur ordre d’ajout.</p>
                 <AdminForm action="sponsor" button="Ajouter le partenaire" success="Partenaire ajouté au site.">
                   <AdminField label="Nom du sponsor ou partenaire">
                     <input className={eventInput} name="name" maxLength={120} required />
@@ -62,18 +63,34 @@ export default async function AdminPage() {
                   <AdminField label="Activité du sponsor (facultatif)">
                     <input className={eventInput} name="activity" maxLength={sponsorActivityMaxLength} placeholder="Ex. Librairie indépendante à Cotonou" />
                   </AdminField>
+                  <AdminField label="Ordre d’affichage (facultatif)">
+                    <input className={eventInput} name="displayOrder" type="number" min={1} max={sponsorDisplayOrderMax} step={1} placeholder="Ex. 1" />
+                  </AdminField>
                   <AdminField label="Logo (PNG, JPEG ou WebP, 2 Mo max.)">
                     <input className={eventInput} name="logo" type="file" accept="image/png,image/jpeg,image/webp" required />
                   </AdminField>
                 </AdminForm>
                 {data.sponsors.length > 0 && (
                   <ul className="mt-6 divide-y divide-ivory/15 border-t border-ivory/15">
-                    {data.sponsors.map(({ id, name, logo, activity }) => (
+                    {data.sponsors.map(({ id, name, logo, activity, displayOrder }) => (
                       <li key={id} className="py-3">
                         <div className="flex items-center gap-3">
                           <img src={logo} alt="" className="h-10 w-12 rounded bg-white object-contain p-1" loading="lazy" />
                           <span className="min-w-0 break-words">{name}</span>
                         </div>
+                        <details className="mt-2">
+                          <summary className="cursor-pointer text-sm text-energy-light">
+                            Ordre d’affichage {displayOrder ?? 'non défini'}
+                          </summary>
+                          <div className="mt-3">
+                            <AdminForm action="sponsor-order" button="Enregistrer l’ordre" success="Ordre d’affichage mis à jour.">
+                              <input type="hidden" name="id" value={id} />
+                              <AdminField label={`Ordre d’affichage de ${name} (facultatif)`}>
+                                <input className={eventInput} name="displayOrder" type="number" min={1} max={sponsorDisplayOrderMax} step={1} defaultValue={displayOrder ?? ''} />
+                              </AdminField>
+                            </AdminForm>
+                          </div>
+                        </details>
                         <details className="mt-2">
                           <summary className="cursor-pointer text-sm text-energy-light">Modifier l’activité</summary>
                           <div className="mt-3">

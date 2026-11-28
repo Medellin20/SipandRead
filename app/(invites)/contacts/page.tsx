@@ -3,6 +3,8 @@ import { readContacts } from '@/lib/event-data';
 import { eventPanel } from '@/lib/event-forms';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = { title: 'Contacts | Sip & Read' };
 
 export default async function ContactsPage() {

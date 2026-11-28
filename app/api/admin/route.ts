@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { NextRequest, NextResponse } from 'next/server';
 import { adminCookie, adminSessionSeconds, createAdminSession, getAdminPassword, hasAdminSession, matchesAdminPassword } from '@/lib/admin-session';
-import { contactFields, sponsorActivityMaxLength, sponsorLogoBucket } from '@/lib/event-data';
+import { contactFields, sponsorActivityMaxLength, sponsorDisplayOrderMax, sponsorLogoBucket } from '@/lib/event-data';
 import { privateBookBucket, privateBookPrefix } from '@/lib/private-book';
 import { getSupabaseServerClient } from '@/lib/supabase-server';
 
@@ -19,6 +19,13 @@ const bookDetails = z.object({
 
 const sponsorActivity = z.string().trim().max(sponsorActivityMaxLength)
   .transform((value) => value || null);
+
+const sponsorDisplayOrder = z.union([
+  z.literal('').transform(() => null),
+  z.string().regex(/^\d+$/).transform(Number).pipe(z.number().int().min(1).max(sponsorDisplayOrderMax)),
+]);
+
+const invalidSponsorDisplayOrder = `Indiquez un ordre d’affichage entier entre 1 et ${sponsorDisplayOrderMax}.`;
 
 const logoFormats: Record<string, { extension: string; matches: (head: Buffer) => boolean }> = {
   'image/png': { extension: 'png', matches: (head) => head.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) },
@@ -66,6 +73,8 @@ export async function POST(request: NextRequest) {
       const name = typeof rawName === 'string' ? rawName.trim() : '';
       const logo = data?.get('logo');
       const activity = sponsorActivity.safeParse(data?.get('activity') ?? '');
+      const displayOrder = sponsorDisplayOrder.safeParse(data?.get('displayOrder') ?? '');
+      if (!displayOrder.success) return failure(invalidSponsorDisplayOrder);
       if (!activity.success) return failure(`L’activité doit faire ${sponsorActivityMaxLength} caractères maximum.`);
       if (!name || name.length > 120 || !logo || typeof logo === 'string' || !logo.size || logo.size > 2 * 1024 * 1024) {
         return failure('Indiquez le nom et choisissez un logo de 2 Mo maximum.');
@@ -79,7 +88,12 @@ export async function POST(request: NextRequest) {
       const bucket = supabase.storage.from(sponsorLogoBucket);
       const upload = await bucket.upload(path, logo, { contentType: logo.type });
       if (upload.error) throw upload.error;
-      const { error } = await supabase.from('event_sponsors').insert({ name, logo_path: path, ...(activity.data ? { activity: activity.data } : {}) });
+      const { error } = await supabase.from('event_sponsors').insert({
+        name,
+        logo_path: path,
+        ...(activity.data ? { activity: activity.data } : {}),
+        ...(displayOrder.data !== null ? { display_order: displayOrder.data } : {}),
+      });
       if (error) {
         if (/^[0-9A-Z]{5}$/.test(error.code)) await bucket.remove([path]);
         throw error;
@@ -97,6 +111,20 @@ export async function POST(request: NextRequest) {
         .update({ activity }).eq('id', id).select('id').maybeSingle();
       if (error) throw error;
       if (!data) return failure('Partenaire introuvable.', 404);
+      return NextResponse.json({ ok: true });
+    }
+
+    if (action === 'sponsor-order') {
+      const body = await request.json().catch(() => null);
+      const id = z.string().uuid().safeParse(body?.id);
+      if (!id.success) return failure('Partenaire invalide.');
+      const displayOrder = sponsorDisplayOrder.safeParse(body?.displayOrder);
+      if (!displayOrder.success) return failure(invalidSponsorDisplayOrder);
+
+      const { data, error } = await supabase.from('event_sponsors')
+        .update({ display_order: displayOrder.data }).eq('id', id.data).select('id');
+      if (error) throw error;
+      if (data.length !== 1) return failure('Partenaire introuvable.', 404);
       return NextResponse.json({ ok: true });
     }
 
